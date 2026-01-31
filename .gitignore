@@ -1,0 +1,7 @@
+.env
+__pycache__/
+.llm_cache/
+.venv/
+outputs/
+logs/
+*.json
