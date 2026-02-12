@@ -369,41 +369,59 @@
     </div>
 
     <script>
+        let lastHistoryHash = "";
+
         async function fetchHistory() {
             try {
                 const response = await fetch('/api/history');
                 const data = await response.json();
-                renderCards(data);
+                
+                // Simple hash to check if content changed (using JSON string)
+                const currentHash = JSON.stringify(data);
+                if (currentHash !== lastHistoryHash) {
+                    lastHistoryHash = currentHash;
+                    renderCards(data);
+                }
             } catch (error) {
                 console.error('Lỗi khi tải dữ liệu:', error);
-                document.getElementById('dashboard-grid').innerHTML = '<div class="empty-state">Không thể kết nối với Server Dashboard. Hãy chắc chắn app_dashboard.py đang chạy.</div>';
+                // Only show error if grid is empty to avoid wiping out existing content on transient errors
+                const grid = document.getElementById('dashboard-grid');
+                if (!grid.children.length) {
+                    grid.innerHTML = '<div class="empty-state">Không thể kết nối với Server Dashboard. Hãy chắc chắn app_dashboard.py đang chạy.</div>';
+                }
             }
         }
 
         function renderCards(history) {
             const grid = document.getElementById('dashboard-grid');
-            grid.innerHTML = '';
-
+            
             if (!history || history.length === 0) {
                 grid.innerHTML = '<div class="empty-state">Chưa có bài viết nào được tạo. Hãy chạy Agent ngay!</div>';
                 return;
             }
 
+            grid.innerHTML = ''; // Clear current content
+
             history.forEach((post, index) => {
                 const card = document.createElement('div');
                 card.className = 'card';
-                card.style.animationDelay = `${index * 0.1}s`;
+                // Only animate first load or if index is small
+                if (index < 3) {
+                     card.style.animationDelay = `${index * 0.1}s`;
+                } else {
+                     card.style.animation = 'none'; // Prevent flashing for older items
+                }
 
                 card.innerHTML = `
                     <div class="card-header">
-                        <span class="brand-badge">${post.brand_name}</span>
+                        <span class="brand-badge">${post.brand_name || 'Personal'}</span>
                         <span class="score-badge">${post.score || 'N/A'}<small style="font-size:0.6rem; color:var(--text-dim)">/10</small></span>
                     </div>
                     <div class="metadata">
                         <span>📅 ${new Date(post.timestamp).toLocaleDateString('vi-VN')}</span>
-                        <span>✍️ ${post.format}</span>
+                        <span>✍️ ${post.format || 'General'}</span>
                     </div>
-                    <h2 class="card-title">${post.ideal}</h2>
+                    ${post.ideal ? `<h2 class="card-title">${post.ideal}</h2>` : ''}
                     <div class="content-preview" id="post-${post.id}">${post.final_post}</div>
                     ${post.visual_concept ? `
                     <div class="visual-concept">
@@ -418,31 +436,38 @@
                             <button class="btn btn-primary" onclick="togglePublishMenu('${post.id}')">
                                 <span>🚀</span> Đăng bài
                             </button>
-                            <div class="publish-menu" id="menu-${post.id}">
-                                <div class="publish-item" onclick="publishNotice('Website')">🌐 Website</div>
-                                <div class="publish-item" onclick="publishNotice('Facebook')">📱 Facebook</div>
-                                <div class="publish-item" onclick="publishNotice('Substack')">📧 Substack</div>
-                            </div>
                         </div>
+                    </div>
+                    <!-- Hidden menu for future use -->
+                    <div class="publish-menu" id="menu-${post.id}">
+                         <div class="publish-item" onclick="publishNotice('Website')">🌐 Website</div>
+                         <div class="publish-item" onclick="publishNotice('Facebook')">📱 Facebook</div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
+        // ... (Utility functions copyToClipboard etc remain same) ...
+
         function copyToClipboard(id) {
-            const text = document.getElementById(`post-${id}`).innerText;
+            const element = document.getElementById(`post-${id}`);
+            if(!element) return;
+            const text = element.innerText;
             navigator.clipboard.writeText(text).then(() => {
                 showToast('Đã sao chép vào bộ nhớ tạm!');
             });
         }
 
         function togglePublishMenu(id) {
-            // Close other menus
-            document.querySelectorAll('.publish-menu').forEach(menu => {
-                if (menu.id !== `menu-${id}`) menu.classList.remove('active');
-            });
-            document.getElementById(`menu-${id}`).classList.toggle('active');
+             const menu = document.getElementById(`menu-${id}`);
+             if(menu) {
+                  const wasActive = menu.classList.contains('active');
+                  // Close all
+                  document.querySelectorAll('.publish-menu').forEach(m => m.classList.remove('active'));
+                  // Toggle current
+                  if(!wasActive) menu.classList.add('active');
+             }
         }
 
         function publishNotice(platform) {
@@ -462,15 +487,15 @@
             setTimeout(() => toast.classList.remove('active'), 3000);
         }
 
-        // Close menu on click outside
         window.onclick = function (event) {
             if (!event.target.closest('.publish-container')) {
                 document.querySelectorAll('.publish-menu').forEach(menu => menu.classList.remove('active'));
             }
         }
 
-        // Tự động cập nhật mỗi 5 giây
+        // Init
         fetchHistory();
+        // Poll every 5s, but only update DOM if changed
         setInterval(fetchHistory, 5000);
     </script>
 </body>

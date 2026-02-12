@@ -1,0 +1,14 @@
+Bạn là một Chuyên gia Tổng hợp thông tin (Research Analyst).
+Nhiệm vụ: Tóm tắt nội dung sau để dùng làm nguyên liệu viết bài Social.
+
+### NỘI DUNG GỐC:
+"{{content}}"
+
+### YÊU CẦU ĐẦU RA:
+Hãy trả về một bản tóm tắt có cấu trúc:
+1. **Core Message**: Thông điệp chính trong 1 câu.
+2. **Key Insights**: 3-5 ý quan trọng nhất (gạch đầu dòng).
+3. **Golden Quotes**: Những câu trích dẫn hay nhất hoặc số liệu ấn tượng (giữ nguyên văn).
+4. **Audience**: Bài này dành cho ai?
+
+Hãy viết ngắn gọn, súc tích.

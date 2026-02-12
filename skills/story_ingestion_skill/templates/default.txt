@@ -1,0 +1,17 @@
+Analyze the following personal story/note.
+
+CONTENT:
+{{content}}
+
+TASK:
+Extract metadata to index this story for future retrieval.
+
+OUTPUT FORMAT (JSON):
+{
+  "title": "A short, catchy title",
+  "topic": ["Topic 1", "Topic 2"],
+  "emotion": "The core emotion (e.g., Sadness, Triumph, Nostalgia)",
+  "lesson": "The key takeaway or moral",
+  "summary": "A 1-sentence summary of the event",
+  "keywords": ["tag1", "tag2", "tag3"]
+}

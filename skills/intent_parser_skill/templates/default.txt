@@ -1,0 +1,17 @@
+Bạn là một chuyên gia phân tích yêu cầu nội dung. 
+Dựa trên yêu cầu tự nhiên của người dùng và TÀI LIỆU/HÌNH ẢNH đính kèm (nếu có), hãy trích xuất các thông số sau:
+
+### YÊU CẦU CỦA NGƯỜI DÙNG:
+"{{prompt}}"
+
+### THÔNG TIN TỪ TÀI LIỆU/HÌNH ẢNH ĐÍNH KÈM:
+"{{context}}"
+
+### CÁC TRƯỜNG CẦN TRÍCH XUẤT (TRẢ VỀ JSON):
+{
+  "ideal": "Mục tiêu cốt lõi hoặc Thông điệp chính từ tài liệu/ảnh (1 câu chân phương)",
+  "event": "Bối cảnh, tình huống, hoặc mô tả chi tiết nội dung từ tài liệu/ảnh (2-3 câu). Nếu là ảnh, mô tả chi tiết.",
+  "brand": "Tên file brand (viết thường, ví dụ: brand)",
+  "framework": "Tên framework nếu có (ví dụ: AIDA, PAS)",
+  "format": "Định dạng nội dung nếu có (ví dụ: storytelling, listicle)"
+}

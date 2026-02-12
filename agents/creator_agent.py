@@ -31,10 +31,18 @@ Nhiệm vụ của bạn là chọn ra insight tốt nhất và viết một bà
 - Framework: {{framework}}
 - Format: {{format}}
 
+{{evidence_requirements}}
+
 ---
 ### 2. QUY TRÌNH THỰC HIỆN (Suy nghĩ nội bộ):
 - Bước 1: Chọn 1 insight "đắt" nhất từ danh sách để khai triển.
 - Bước 2: Lên cấu trúc bài viết dựa trên Framework và Format yêu cầu.
+  - **LƯU Ý QUAN TRỌNG VỀ ĐỊNH DẠNG "PHÂN TÍCH (ANALYTICAL)":**
+    - Nếu Format là "Analytical" hoặc "Data-Driven":
+    - BẮT BUỘC phải trích dẫn số liệu, dữ kiện cụ thể từ "Insights & Research" hoặc "Event".
+    - Phải có phần "Bằng chứng/Số liệu" (Evidence) rõ ràng.
+    - Phải phân tích sâu vào "Tại sao" (Why) và "Như thế nào" (How).
+    - Tránh viết chung chung, cảm xúc sáo rỗng. Hãy viết như một chuyên gia phân tích sắc sảo.
 - Bước 3: Viết bản thảo thô (Draft).
 - Bước 4: Tinh chỉnh (Humanize) bản thảo bằng một bộ tiêu chuẩn khắt khe:
   * **Cấu trúc câu:** Phải rà soát để câu có đầy đủ Chủ ngữ - Vị ngữ. Tuyệt đối không để câu bị cụt lủn hoặc lửng lơ theo kiểu dịch thuật AI.
@@ -50,6 +58,7 @@ Nhiệm vụ của bạn là chọn ra insight tốt nhất và viết một bà
 ### 3. YÊU CẦU ĐẦU RA:
 - Bài viết phải trôi chảy, tự nhiên như do lòng người viết ra, không có dấu vết của máy móc.
 - Chỉ trả về nội dung bài viết Facebook hoàn chỉnh, không kèm theo bất kỳ lời dẫn giải hay ghi chú nào.
+- Nếu là bài Analytical, hãy đảm bảo tính chính xác và thuyết phục của dữ liệu.
 
 ### TRẢ VỀ JSON:
 {
@@ -84,6 +93,15 @@ class CreatorAgent:
             with open(criteria_path, "r", encoding="utf-8") as f:
                 scoring_criteria = f.read()
 
+        evidence_req = ""
+        if "Analytical" in content_format or "Data" in content_format or "Phân tích" in content_format:
+            evidence_req = """
+#### YÊU CẦU ĐẶC BIỆT (EVIDENCE-BASED):
+- Bài viết BẮT BUỘC phải phân tích hình ảnh và dữ liệu từ tài liệu đính kèm.
+- Không được viết chung chung. Phải trích dẫn: "Theo báo cáo McKinsey...", "Như biểu đồ cho thấy...", "Số liệu chỉ ra rằng...".
+- Cấu trúc bài viết cần có tính chính luận, thuyết phục cao.
+"""
+
         prompt = CREATOR_PROMPT_TEMPLATE.replace("{{insights_data}}", json.dumps(insights_data, ensure_ascii=False, indent=2))
         prompt = prompt.replace("{{ideal}}", str(ideal))
         prompt = prompt.replace("{{event}}", str(event))
@@ -91,6 +109,7 @@ class CreatorAgent:
         prompt = prompt.replace("{{voice_dna}}", json.dumps(voice_dna, ensure_ascii=False, indent=2))
         prompt = prompt.replace("{{framework}}", str(framework))
         prompt = prompt.replace("{{format}}", str(content_format))
+        prompt = prompt.replace("{{evidence_requirements}}", evidence_req)
         prompt = prompt.replace("QUY TRÌNH THỰC HIỆN", f"TIÊU CHUẨN ĐẦU RA (Conan Viral Criteria):\n{scoring_criteria}\n\nQUY TRÌNH THỰC HIỆN")
 
         print("[CreatorAgent] Đang sáng tạo nội dung dựa trên bộ tiêu chí Viral...")

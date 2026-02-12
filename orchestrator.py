@@ -1,177 +1,104 @@
 # orchestrator.py
 """
-Orchestrator - The Central Coordinator (Hierarchical Version).
-Manages the flow between Initiator, Analyst, Creator, and Validator layers.
+Orchestrator - Entry point for the Agent Copywriter System.
+Now powered by the modular Workflow & Skill architecture.
 """
 
-import os
 import sys
-import json
+import os
 import argparse
-from typing import Dict, Any, List
-
-# Add current directory to path so agents can import llm_client
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-from agents.initiator_agent import InitiatorAgent
-from agents.analyst_agent import AnalystAgent
-from agents.creator_agent import CreatorAgent
-from agents.validator_agent import ValidatorAgent
+import json
+from core.engine import load_workflow
 
 def main():
-    parser = argparse.ArgumentParser(description="Hierarchical AI Copywriter Pipeline")
+    parser = argparse.ArgumentParser(description="Agent Copywriter (Workflow Engine)")
     parser.add_argument("--prompt", help="Natural language prompt for the post")
-    parser.add_argument("--ideal", help="Core idea (if not using --prompt)")
-    parser.add_argument("--event", help="Context/Event (if not using --prompt)")
-    parser.add_argument("--discover", help="Autonomous niche scouting (e.g., 'Phụ nữ phát triển bản thân')")
-    parser.add_argument("--format", help="Override content format (e.g., storytelling, opinion)")
-    parser.add_argument("--framework", help="Override copywriting framework (e.g., PAS, AIDA)")
-    parser.add_argument("--brand", help="Specify brand file name (default: brand)")
+    parser.add_argument("--files", nargs="*", help="List of file paths")
+    parser.add_argument("--no-story", action="store_true", help="Disable story retrieval")
+    parser.add_argument("--workflow", default="viral_post", help="Workflow to run (default: viral_post)")
+    
+    # Legacy arguments (kept for compatibility, though workflow might not use all yet)
+    parser.add_argument("--ideal", help="Core idea (optional)")
+    parser.add_argument("--event", help="Context/Event (optional)")
+    parser.add_argument("--brand", help="Specify brand file name")
+    parser.add_argument("--format", help="Override content format: [Analytical, Storytelling, Tutorial, Opinion]")
+    parser.add_argument("--framework", help="Override copywriting framework")
     parser.add_argument("--verbose", action="store_true", help="Print verbose output")
     parser.add_argument("--output", default="final_result.json", help="Output JSON file path")
-    
+
     args = parser.parse_args()
 
-    # 1. Initialize Department Agents
-    initiator = InitiatorAgent()
-    analyst = AnalystAgent()
-    creator = CreatorAgent()
-    validator = ValidatorAgent()
+    # Initialize Context with all possible arguments
+    initial_context = {
+        "user_prompt": args.prompt or "",
+        "file_paths": args.files or [],
+        "no_story": args.no_story,
+        "brand_name_hint": args.brand, # For BrandOnboarding
+        "plan": { # Pre-fill plan if legacy args are used
+            "ideal": args.ideal,
+            "event": args.event,
+            "brand": args.brand,
+            "format": args.format,
+            "framework": args.framework
+        }
+    }
 
-    final_ideal = args.ideal or "Chưa xác định"
-    final_event = args.event or "Chia sẻ quan điểm cá nhân"
-    final_brand = "brand"
-    final_framework = "Tự do"
-    final_format = "Bài post Facebook"
-    brand_data = {}
-    voice_dna = {}
-    pillars = []
+    print(f"\n🚀 Agent Copywriter starting workflow: '{args.workflow}'")
+    print("="*50)
 
     try:
-        # --- LAYER 1: STRATEGIC PLANNING ---
-        if args.discover:
-            if args.verbose:
-                print(f"--- [LAYER 1] Discovery: Scouting niche '{args.discover}' ---")
-            discovered = initiator.discover_niche(args.discover)
-            final_ideal = discovered.get("ideal")
-            final_event = discovered.get("event")
-        elif args.prompt:
-            if args.verbose:
-                print(f"--- [LAYER 1] Planning: Parsing user prompt ---")
-            parsed = initiator.parse_prompt(args.prompt)
-            final_ideal = parsed.get("ideal") or final_ideal
-            final_event = parsed.get("event") or final_event
-            final_brand = parsed.get("brand") or final_brand
-            final_framework = parsed.get("framework") or final_framework
-            final_format = parsed.get("format") or final_format
-
-        # Override with manual CLI flags if provided
-        if args.format: final_format = str(args.format)
-        if args.framework: final_framework = str(args.framework)
-        if args.brand: final_brand = str(args.brand)
-        if args.event: final_event = str(args.event)
-        if args.ideal: final_ideal = str(args.ideal)
-
-        if not final_ideal or not final_event:
-            print("Error: Missing input. Provide --ideal/--event, --prompt, or --discover.")
+        # Load and Execute Workflow
+        workflow = load_workflow(args.workflow)
+        if not workflow:
+            print(f"Error: Workflow '{args.workflow}' not found.")
             sys.exit(1)
 
-        if args.verbose:
-            print(f"Target Ideal: {final_ideal}")
-            print(f"Target Event: {final_event}\n")
-
-        # --- LAYER 2: INTELLIGENCE & INSIGHT ---
-        if args.verbose:
-            print(f"--- [LAYER 2] Analyst: Researching and extracting insights ---")
-        analyst_data = analyst.perform_research_and_insights(final_ideal, final_event, pillars=pillars)
+        workflow.set_context(initial_context)
+        final_context = workflow.execute()
         
-        # --- LAYER 3: CREATIVE FOUNDRY ---
-        if args.verbose:
-            print(f"--- [LAYER 3] Creator: Processing insights into polished content ---")
+        # Extract Final Result
+        final_post = final_context.get("final_post", "")
+        review_data = final_context.get("review_data", {})
+        visual_concept = final_context.get("visual_concept", "")
+        remixed_content = final_context.get("remixed_content", {}) # For RepurposeWorkflow
         
-        # Load brand data
-        brand_path = f"data/brands/{final_brand}"
+        # Output to Console
+        print("\n" + "="*50)
+        print("FINAL RESULT")
+        print("="*50)
         
-        if os.path.isdir(brand_path):
-            # Load Identity
-            identity_file = os.path.join(brand_path, "identity.json")
-            if os.path.exists(identity_file):
-                with open(identity_file, "r", encoding="utf-8") as f:
-                    brand_data = json.load(f)
-            
-            # Load Voice DNA
-            voice_file = os.path.join(brand_path, "voice_dna.json")
-            if os.path.exists(voice_file):
-                with open(voice_file, "r", encoding="utf-8") as f:
-                    voice_dna = json.load(f)
-            
-            # Load Pillars
-            pillars_file = os.path.join(brand_path, "pillars.json")
-            if os.path.exists(pillars_file):
-                with open(pillars_file, "r", encoding="utf-8") as f:
-                    pillars = json.load(f)
+        if remixed_content:
+            for channel, content in remixed_content.items():
+                print(f"\n--- {channel.upper()} ---")
+                print(content)
         else:
-            # Fallback to old behavior if directory doesn't exist
-            old_brand_path = f"data/{final_brand}.json"
-            if os.path.exists(old_brand_path):
-                with open(old_brand_path, "r", encoding="utf-8") as f:
-                    brand_data = json.load(f)
-
-        content_result = creator.create_content(
-            insights_data=analyst_data,
-            brand_data=brand_data,
-            voice_dna=voice_dna,
-            pillars=pillars,
-            ideal=final_ideal,
-            event=final_event,
-            framework=final_framework,
-            content_format=final_format
-        )
-        final_post = content_result.get("final_post", "")
-
-        # --- LAYER 4: QUALITY ASSURANCE ---
-        if args.verbose:
-            print(f"--- [LAYER 4] Validator: Final review and visualization ---")
-        
-        # Prepare mock brief for validator
-        brief_data = {
-            "ideal": final_ideal,
-            "event": final_event,
-            "analyst_data": analyst_data
-        }
-        
-        validation_data = validator.validate_and_visualize(
-            draft_text=final_post, 
-            brief_data=brief_data,
-            brand_identity=brand_data,
-            voice_dna=voice_dna
-        )
-
-        # Output Results
-        print("\n" + "="*50)
-        print("FINAL FACEBOOK POST")
+            print(final_post)
+            
+        print("\n" + "-"*20)
+        if visual_concept:
+            print("🎨 VISUAL CONCEPT:")
+            print(visual_concept)
+            print("-"*20 + "\n")
         print("="*50)
-        print(final_post)
-        print("\n" + "="*50)
-        print(f"Review Score: {validation_data.get('score')}/10")
-        print(f"Approved: {validation_data.get('approved')}")
-        print(f"Visual Concept: {validation_data.get('visual_concept_vn')}")
+        if review_data:
+            print(f"Review Score: {review_data.get('score')}")
+            print(f"Status: {review_data.get('status')}")
+            print(f"Critique: {review_data.get('critique')}")
         print("="*50)
 
-        # Save to file
-        full_result = {
-            "input": {"ideal": final_ideal, "event": final_event},
-            "analyst": analyst_data,
-            "creator": content_result,
-            "validator": validation_data
+        # Save to File
+        output_data = {
+            "final_post": final_post,
+            "visual_concept": visual_concept,
+            "review": review_data,
+            "full_context": str(final_context) 
         }
+        
         with open(args.output, "w", encoding="utf-8") as f:
-            json.dump(full_result, f, ensure_ascii=False, indent=2)
-        
-        if args.verbose:
-            print(f"\n[System] Results saved to {args.output}")
+            json.dump(output_data, f, ensure_ascii=False, indent=2)
+            print(f"\n[System] Result saved to {args.output}")
 
-        # --- LOG TO HISTORY ---
+        # --- LOG TO HISTORY (for Dashboard) ---
         history_path = "data/history.json"
         history = []
         if os.path.exists(history_path):
@@ -181,28 +108,28 @@ def main():
                 except:
                     history = []
         
-        # Add metadata for dashboard
         import datetime
         record = {
             "id": datetime.datetime.now().strftime("%Y%m%d%H%M%S"),
             "timestamp": datetime.datetime.now().isoformat(),
-            "brand": final_brand,
-            "brand_name": brand_data.get("brand_name", final_brand),
-            "ideal": final_ideal,
-            "event": final_event,
-            "format": final_format,
-            "score": validation_data.get("score"),
+            "brand": initial_context.get("brand_name_hint") or initial_context["plan"].get("brand", ""),
+            "brand_name": initial_context.get("brand_name_hint") or initial_context["plan"].get("brand", ""),
+            "ideal": initial_context["plan"].get("ideal", ""),
+            "event": initial_context["plan"].get("event", ""),
+            "format": initial_context["plan"].get("format", "General"),
+            "score": review_data.get("score", 0) if review_data else 0,
             "final_post": final_post,
-            "visual_concept": validation_data.get("visual_concept_vn"),
-            "full_data_path": args.output
+            "visual_concept": visual_concept,
+            "review": review_data
         }
         history.insert(0, record) # Newest first
         
         with open(history_path, "w", encoding="utf-8") as f:
             json.dump(history, f, ensure_ascii=False, indent=2)
+            print(f"[System] History updated in {history_path}")
 
     except Exception as e:
-        print(f"\n[Error] Pipeline failed: {e}")
+        print(f"\n❌ Execution Failed: {e}")
         sys.exit(1)
 
 if __name__ == "__main__":

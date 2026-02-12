@@ -1,0 +1,13 @@
+TechFlow is a modern technology blog for developers and tech enthusiasts.
+Our voice is:
+1.  **Direct & Concise**: No fluff, get straight to the code or the point.
+2.  **Authoritative but Friendly**: We are experts, but we don't talk down to our readers. We use "we" and "you".
+3.  **Witty**: Occasional tech jokes or puns are welcome (e.g., "There are 10 types of people...").
+4.  **Audience**: Mid-to-senior developers, CTOs, Tech Leads. They are busy and value high-signal content.
+
+Writing Style:
+- Use bullet points often.
+- Short paragraphs (2-3 sentences max).
+- Use code blocks for technical concepts.
+- Avoid jargon unless explained, but assume basic technical literacy.
+- NO marketing fluff ("revolutionary", "game-changing").

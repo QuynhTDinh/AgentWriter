@@ -1,0 +1,25 @@
+Review the following Content Outline based on the User Intent.
+
+USER INTENT:
+{{intent}}
+
+OUTLINE:
+{{outline}}
+
+BRAND VOICE CONSTRAINT:
+{{brand_dna}}
+
+TASK:
+Act as a strict Editor-in-Chief. Evaluate if this outline is ready for drafting.
+Criteria:
+1. Logic Flow: Does it make sense?
+2. Insight Depth: Is it generic or does it have a unique angle?
+3. Alignment: Does it answer the User Intent?
+
+OUTPUT FORMAT (JSON):
+{
+  "status": "APPROVED" or "REJECTED",
+  "score": <0-10>,
+  "critique": "Brief explanation of issues...",
+  "suggestion": "If rejected, provide a better direction or specific fix."
+}

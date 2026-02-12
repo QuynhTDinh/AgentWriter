@@ -40,5 +40,5 @@ async def get_history():
 
 if __name__ == "__main__":
     import uvicorn
-    print("🚀 Copywriter Studio Dashboard starting at http://localhost:8000")
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    print("🚀 Copywriter Studio Dashboard starting at http://localhost:8080")
+    uvicorn.run(app, host="0.0.0.0", port=8080)

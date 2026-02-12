@@ -1,0 +1,22 @@
+Review the following Content against Brand Standards.
+
+CONTENT:
+{{post}}
+
+BRAND DNA:
+{{brand_dna}}
+
+TASK:
+Act as a Brand Manager and Compliance Officer.
+1. Quality Check: Is it engaging? (Score 0-10)
+2. Brand Safety: Does it contain any offensive, political, or off-brand content?
+3. Alignment: Does it sound like the brand?
+
+OUTPUT FORMAT (JSON):
+{
+  "score": <0-10>,
+  "status": "APPROVED" | "REWRITE_NEEDED" | "REJECTED",
+  "safety_check": "SAFE" | "VIOLATION",
+  "safety_reason": "If violation...",
+  "critique": "Detailed feedback..."
+}
